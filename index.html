@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B2B Launch Issues Guide</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: #1a1a24;
+            --bg-hover: #22222e;
+            --accent-green: #95bf47;
+            --accent-green-dim: rgba(149, 191, 71, 0.15);
+            --accent-purple: #8b5cf6;
+            --accent-purple-dim: rgba(139, 92, 246, 0.15);
+            --accent-orange: #f59e0b;
+            --accent-orange-dim: rgba(245, 158, 11, 0.15);
+            --accent-blue: #3b82f6;
+            --accent-blue-dim: rgba(59, 130, 246, 0.15);
+            --accent-red: #ef4444;
+            --accent-red-dim: rgba(239, 68, 68, 0.15);
+            --accent-cyan: #06b6d4;
+            --accent-cyan-dim: rgba(6, 182, 212, 0.15);
+            --accent-pink: #ec4899;
+            --accent-pink-dim: rgba(236, 72, 153, 0.15);
+            --text-primary: #f4f4f5;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            --border: #27272a;
+            --border-hover: #3f3f46;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 20%, var(--accent-green-dim) 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, var(--accent-purple-dim) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, var(--accent-blue-dim) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-top: 1rem;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-purple));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-top: 0.5rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Search and Filters */
+        .controls {
+            max-width: 1100px;
+            margin: 0 auto 2rem;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem 1.25rem 1rem 3rem;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            color: var(--text-primary);
+            font-family: 'Sora', sans-serif;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-green);
+            background: var(--bg-hover);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        .filters {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 0.6rem 1.25rem;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            font-family: 'Sora', sans-serif;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .filter-btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--border-hover);
+            color: var(--text-primary);
+        }
+
+        .filter-btn.active {
+            background: var(--accent-green-dim);
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        .filter-btn.active:hover {
+            background: rgba(149, 191, 71, 0.25);
+        }
+
+        /* Stats */
+        .stats {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            min-width: 140px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.875rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 0.25rem;
+        }
+
+        /* Issues Grid */
+        .issues-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
+            gap: 1.5rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 1100px) {
+            .issues-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .issue-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.75rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .issue-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .issue-card.expanded {
+            border-color: var(--accent-green);
+        }
+
+        .issue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .issue-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: var(--accent-green-dim);
+            color: var(--accent-green);
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            font-family: 'Space Mono', monospace;
+            flex-shrink: 0;
+        }
+
+        .issue-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            flex: 1;
+            justify-content: flex-end;
+        }
+
+        .tag {
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tag.architecture { background: var(--accent-blue-dim); color: var(--accent-blue); }
+        .tag.pricing { background: var(--accent-purple-dim); color: var(--accent-purple); }
+        .tag.tax { background: var(--accent-orange-dim); color: var(--accent-orange); }
+        .tag.payments { background: var(--accent-cyan-dim); color: var(--accent-cyan); }
+        .tag.international { background: var(--accent-pink-dim); color: var(--accent-pink); }
+        .tag.integration { background: var(--accent-green-dim); color: var(--accent-green); }
+        .tag.technical { background: var(--accent-red-dim); color: var(--accent-red); }
+
+        .issue-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+        }
+
+        .issue-summary {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 0.75rem;
+        }
+
+        .severity-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.85rem;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .severity-indicator.critical {
+            background: var(--accent-red-dim);
+            color: var(--accent-red);
+        }
+
+        .severity-indicator.high {
+            background: var(--accent-orange-dim);
+            color: var(--accent-orange);
+        }
+
+        .severity-indicator.medium {
+            background: var(--accent-blue-dim);
+            color: var(--accent-blue);
+        }
+
+        .issue-details {
+            display: none;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .issue-card.expanded .issue-details {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .details-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .details-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .details-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--accent-green);
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .details-content {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+
+        .details-content ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .details-content li {
+            padding-left: 1.5rem;
+            position: relative;
+            margin-bottom: 0.5rem;
+        }
+
+        .details-content li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: var(--accent-green);
+            font-weight: 700;
+        }
+
+        .details-content code {
+            background: var(--bg-primary);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-purple);
+        }
+
+        .resources {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .resource-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            font-size: 0.875rem;
+        }
+
+        .resource-link:hover {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+            transform: translateX(4px);
+        }
+
+        .resource-icon {
+            font-size: 1rem;
+        }
+
+        .expand-indicator {
+            position: absolute;
+            bottom: 1rem;
+            right: 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            transition: all 0.2s ease;
+        }
+
+        .issue-card.expanded .expand-indicator {
+            transform: rotate(180deg);
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .no-results-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 4rem;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .footer-link {
+            color: var(--accent-green);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .footer-link:hover {
+            color: var(--accent-purple);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">🚀</div>
+            </div>
+            <h1>B2B Launch Issues Guide</h1>
+            <p class="subtitle">
+                Common challenges during Shopify B2B implementations—prepared for Partner Solutions Engineers to share with managed partners
+            </p>
+        </header>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="totalIssues">15</div>
+                <div class="stat-label">Total Issues</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="visibleIssues">15</div>
+                <div class="stat-label">Showing</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="criticalCount">3</div>
+                <div class="stat-label">Critical</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input 
+                    type="text" 
+                    class="search-input" 
+                    id="searchInput" 
+                    placeholder="Search issues... (e.g., 'tax', 'pricing', 'payment', 'ERP')"
+                >
+            </div>
+            <div class="filters">
+                <button class="filter-btn active" data-filter="all">All Issues</button>
+                <button class="filter-btn" data-filter="architecture">Architecture</button>
+                <button class="filter-btn" data-filter="pricing">Pricing</button>
+                <button class="filter-btn" data-filter="tax">Tax</button>
+                <button class="filter-btn" data-filter="payments">Payments</button>
+                <button class="filter-btn" data-filter="international">International</button>
+                <button class="filter-btn" data-filter="integration">Integration</button>
+                <button class="filter-btn" data-filter="technical">Technical</button>
+            </div>
+        </div>
+
+        <div class="issues-grid" id="issuesGrid">
+            <!-- Issues will be populated by JavaScript -->
+        </div>
+
+        <div class="no-results" id="noResults" style="display: none;">
+            <div class="no-results-icon">🔍</div>
+            <p>No issues match your search or filter criteria</p>
+        </div>
+
+        <footer>
+            <p>
+                Built for Partner SEs by Anna Feichtner • 
+                <a href="https://github.com/annafy2024" class="footer-link" target="_blank">GitHub</a>
+            </p>
+            <p style="margin-top: 0.5rem; font-size: 0.75rem;">
+                Last Updated: January 2026
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        const issues = [
+            {
+                id: 1,
+                title: "Multi-Store Architecture: Blended vs Dedicated",
+                summary: "Partners need guidance on whether to run B2B and D2C in one store or separate stores",
+                tags: ["architecture"],
+                severity: "critical",
+                problem: "Choosing between a single blended store (B2B + D2C) or dedicated stores impacts checkout branding, customer accounts, and B2B catalog management.",
+                challenge: "Checkout and customer accounts are NOT composable—1 store = 1 checkout design, 1 unified customer account. B2B customers will see all purchases across brands/channels if using a blended approach.",
+                solution: "Use <strong>blended store</strong> (single backend with native B2B features) when: operational simplicity is priority, shared inventory, unified brand experience. Use <strong>dedicated stores</strong> when: brand-specific checkout required, separate customer account systems needed, B2B represents >70% of revenue with fundamentally different operations.",
+                resources: [
+                    { text: "B2B Features Documentation", url: "https://help.shopify.com/en/manual/b2b" },
+                    { text: "Companies & Locations Setup", url: "https://help.shopify.com/en/manual/b2b/companies" },
+                    { text: "B2B Catalogs Guide", url: "https://help.shopify.com/en/manual/b2b/catalogs" }
+                ]
+            },
+            {
+                id: 2,
+                title: "Tax Display: B2B Tax-Exclusive vs B2C Tax-Inclusive",
+                summary: "Different customers need different tax display logic—B2B wants net pricing, B2C expects gross pricing",
+                tags: ["tax", "pricing"],
+                severity: "critical",
+                problem: "Markets have different legal requirements (Japan = tax-inclusive by law, US = tax-exclusive expected). B2B customers need net pricing, B2C expects gross pricing.",
+                challenge: "Misconfiguration leads to overcharging B2B customers → refunds → margin erosion by full VAT amount. Example: €1,250 charged to tax-exempt B2B customer who should pay €1,000 net = €250 margin loss after refund.",
+                solution: "<strong>NEVER enable 'Include sales tax in product price' globally.</strong> Use tax-exclusive base pricing + dynamic display logic. Enable 'Include or exclude tax based on customer's country' in Markets settings. Use Liquid customer object to detect B2B status and show appropriate pricing on PDP/collection pages.",
+                resources: [
+                    { text: "Tax Setup Best Practices", url: "https://help.shopify.com/en/manual/taxes" },
+                    { text: "Markets Tax Configuration", url: "https://help.shopify.com/en/manual/markets/pricing/taxes" },
+                    { text: "B2B Tax Exemptions", url: "https://help.shopify.com/en/manual/b2b/setup#tax-exemptions" }
+                ]
+            },
+            {
+                id: 3,
+                title: "Conditional Pricing & Tax Exemptions",
+                summary: "Apply VAT exemptions to specific products only for certified customers (e.g., agricultural inputs)",
+                tags: ["tax", "pricing"],
+                severity: "high",
+                problem: "Some B2B segments need conditional tax logic—certain products tax-exempt, others taxed normally within the same order.",
+                challenge: "Example: South African merchant needs 0% VAT on agricultural inputs for certified farmers, but 15% VAT on general products. Setting Company Location as fully tax-exempt removes tax from ALL products (wrong).",
+                solution: "Use <strong>dual catalogs + collection-level tax overrides</strong>. Keep Company Location Tax Exempt = FALSE (allows calculation to run). Create 'Agricultural Inputs' collection, apply 0% tax override in Settings → Taxes → South Africa. Assign 'Farmer Catalog' to certified companies. Tax system runs normally, but override surgically zeros out specific products.",
+                resources: [
+                    { text: "Tax Overrides Documentation", url: "https://help.shopify.com/en/manual/taxes/tax-overrides" },
+                    { text: "B2B Catalogs Setup", url: "https://help.shopify.com/en/manual/b2b/catalogs" },
+                    { text: "Company Tax Settings API", url: "https://shopify.dev/docs/api/admin-graphql/latest/mutations/companyLocationAssignTaxExemptions" }
+                ]
+            },
+            {
+                id: 4,
+                title: "Multi-Entity Payment Routing & Payout Currencies",
+                summary: "Global merchants need different payout currencies (JPY, DKK, USD, KRW) routed to different legal entities",
+                tags: ["payments", "international"],
+                severity: "high",
+                problem: "Global merchants operate multiple legal entities with local bank accounts. Need Japan orders paid out in JPY to Japanese bank, Denmark orders in DKK to Danish bank—all from one store.",
+                challenge: "Partners often assume multiple stores are required for multi-entity operations. Multiple PayPal accounts require specific configuration.",
+                solution: "<strong>Shopify Markets handles multi-currency payouts natively</strong> with Shopify Payments—no store splitting required. Create primary markets per entity (Japan Market, Denmark Market, US Market, Korea Market). Configure bank accounts per currency. For multiple PayPal accounts: Can connect 2+ accounts to one store IF Shopify Payments activated on both entities first.",
+                resources: [
+                    { text: "Shopify Markets Setup", url: "https://help.shopify.com/en/manual/markets" },
+                    { text: "Multi-Currency Payments", url: "https://help.shopify.com/en/manual/payments/shopify-payments/multi-currency" },
+                    { text: "Managing Payouts", url: "https://help.shopify.com/en/manual/payments/shopify-payments/getting-paid" }
+                ]
+            },
+            {
+                id: 5,
+                title: "Language Scalability Beyond 20-Language Limit",
+                summary: "Merchants need 50+ languages but Shopify only supports 20 per store",
+                tags: ["international", "architecture"],
+                severity: "critical",
+                problem: "Shopify has hard limit of 20 languages per store. Global merchants with 50+ subsidiary markets hit this constraint.",
+                challenge: "Translation apps (LangShop, Weglot) CANNOT bypass this limit—they still rely on native Translate & Adapt infrastructure. Partners may promise unlimited languages without understanding the limitation.",
+                solution: "<strong>Multi-store strategy with language groupings</strong> is required. Example: EMEA store (20 European languages), APAC store (20 Asian languages), Americas store (20 languages). Requires Expansion Stores + product catalog sync solution. Group languages by geographic region to optimize store count.",
+                resources: [
+                    { text: "Translate & Adapt Documentation", url: "https://help.shopify.com/en/manual/markets/languages" },
+                    { text: "Expansion Stores Guide", url: "https://help.shopify.com/en/manual/intro-to-shopify/pricing/expansion-stores" },
+                    { text: "Language Limitations", url: "https://help.shopify.com/en/manual/markets/languages/translate-content" }
+                ]
+            },
+            {
+                id: 6,
+                title: "Product Catalog Sync Across Multiple Stores",
+                summary: "When separate stores are required, products need syncing (e.g., multi-brand B2B aggregator)",
+                tags: ["integration", "architecture"],
+                severity: "medium",
+                problem: "When separate stores are required (clean B2B/checkout separation, brand-specific accounts), products need syncing. Example: Multi-brand B2B aggregator showing combined catalog from 2+ brand stores.",
+                challenge: "Real-time inventory accuracy vs operational simplicity trade-off. Partners may build custom sync when apps exist. Sync failures cause overselling.",
+                solution: "Use <strong>product sync apps</strong> (e.g., Ablestar Bulk Product Editor with sync rules, Syncio for multi-store inventory) or API integration via middleware. Schedule sync frequency based on business needs (real-time for fast-moving inventory, hourly for standard products). Alternative: Single-store architecture with brand filtering if catalog overlap is high.",
+                resources: [
+                    { text: "Products API Documentation", url: "https://shopify.dev/docs/api/admin-rest/2024-01/resources/product" },
+                    { text: "Inventory Management", url: "https://help.shopify.com/en/manual/products/inventory" },
+                    { text: "Multi-Location Inventory", url: "https://help.shopify.com/en/manual/locations" }
+                ]
+            },
+            {
+                id: 7,
+                title: "ERP/SAP Integration Architecture",
+                summary: "B2B merchants need SAP/ERP integration for order sync, customer data, and sometimes pricing",
+                tags: ["integration", "technical"],
+                severity: "high",
+                problem: "B2B merchants need SAP/ERP integration for order sync, customer data, and sometimes pricing. Deciding where pricing lives (Shopify vs ERP) impacts catalog management complexity.",
+                challenge: "Partners may over-engineer real-time sync when scheduled sync is sufficient. Direct API integrations without middleware create maintenance burden. Unclear ownership of pricing data causes drift.",
+                solution: "<strong>Single middleware layer orchestrating integrations</strong> (SAP, DAM, CRM). Shopify-mastered pricing recommended for < 10k catalogs (faster, easier to manage). Order import via Draft Orders API + Orders API. Use webhook triggers for critical events, scheduled sync for non-critical data (15-min intervals often sufficient).",
+                resources: [
+                    { text: "Draft Orders API", url: "https://shopify.dev/docs/api/admin-rest/2024-01/resources/draftorder" },
+                    { text: "Orders API", url: "https://shopify.dev/docs/api/admin-rest/2024-01/resources/order" },
+                    { text: "Webhooks Guide", url: "https://shopify.dev/docs/api/admin-rest/2024-01/resources/webhook" }
+                ]
+            },
+            {
+                id: 8,
+                title: "Multi-Level Company Hierarchies",
+                summary: "Enterprise B2B customers (hotel chains, franchises) have parent company → multiple locations",
+                tags: ["architecture", "technical"],
+                severity: "medium",
+                problem: "Enterprise B2B customers (hotel chains, franchises, retail chains) have parent company → multiple buying locations with distinct delivery addresses, catalogs, and payment terms.",
+                challenge: "Partners unfamiliar with B2B may create separate 'Company' records for each location (wrong). Confusion about catalog assignment (company-level vs location-level).",
+                solution: "Use <strong>native B2B Company → Locations structure</strong>. Each location can have different catalogs, payment terms, and tax settings. No hard limit on locations per company. Assign catalogs at location level for maximum flexibility. Example: Hotel chain parent company → 50 hotel locations, each with own delivery address and catalog.",
+                resources: [
+                    { text: "Companies & Locations Guide", url: "https://help.shopify.com/en/manual/b2b/companies" },
+                    { text: "Company API Reference", url: "https://shopify.dev/docs/api/admin-graphql/latest/objects/Company" },
+                    { text: "Company Location API", url: "https://shopify.dev/docs/api/admin-graphql/latest/objects/CompanyLocation" }
+                ]
+            },
+            {
+                id: 9,
+                title: "Domain Architecture: Subdomains vs Subfolder Routing",
+                summary: "Partners need to know what domain structures are possible for B2B vs D2C",
+                tags: ["architecture", "technical"],
+                severity: "medium",
+                problem: "SEO best practices favor subfolder routing (brita.de/professional) but Shopify Expansion Stores require separate domains or subdomains.",
+                challenge: "Partners may promise subfolder routing across multiple stores without understanding the limitation. Client expectations set incorrectly.",
+                solution: "<strong>Subdomains ARE supported</strong> for Expansion Stores (professional.brita.de). <strong>Subfolder routing NOT supported</strong> across multiple stores (brita.de/professional). For single blended store, subfolder routing works via URL redirects + theme logic. For separate B2B store, use subdomain approach.",
+                resources: [
+                    { text: "Custom Domains Setup", url: "https://help.shopify.com/en/manual/domains" },
+                    { text: "Expansion Store Domains", url: "https://help.shopify.com/en/manual/intro-to-shopify/pricing/expansion-stores#domains" },
+                    { text: "URL Redirects Guide", url: "https://help.shopify.com/en/manual/online-store/menus-and-links/url-redirect" }
+                ]
+            },
+            {
+                id: 10,
+                title: "Partner Shopify B2B Experience & Readiness",
+                summary: "Assess if partner team knows Shopify B2B nuances (catalogs, payment terms, blended architecture)",
+                tags: ["technical"],
+                severity: "high",
+                problem: "Partners experienced with other platforms (BigCommerce, Salesforce Commerce Cloud) may not know Shopify B2B nuances—catalogs, company locations, payment terms, tax display logic, blended store architecture.",
+                challenge: "Partners may over-engineer solutions (custom middleware when native + apps sufficient). Complex B2B features (quoting, CSV bulk orders, offline order sync) may require app implementation or custom dev that partners underestimate.",
+                solution: "Assess partner Shopify B2B expertise early. Red flags: No prior B2B launches on Shopify, unfamiliarity with Catalogs/Companies, proposing custom tax calculation. Consider <strong>Professional Services augmentation</strong> for high-stakes B2B launches. Educate partners on native capabilities (catalogs, pricing, payment terms) before scoping custom work.",
+                resources: [
+                    { text: "B2B Academy Courses", url: "https://www.shopifyacademy.com/path/shopify-b2b-foundations-discovery-and-solution-design" },
+                    { text: "Partner Resources", url: "https://www.shopify.com/partners" },
+                    { text: "Professional Services", url: "https://www.shopify.com/plus/services" }
+                ]
+            },
+            {
+                id: 11,
+                title: "Credit Card Auto-Capture on Fulfillment",
+                summary: "B2B credit card payments don't auto-capture even with 'due on fulfillment' terms",
+                tags: ["payments", "technical"],
+                severity: "medium",
+                problem: "B2B orders with payment terms 'due on fulfillment' do NOT automatically capture credit card funds when order is fulfilled (unlike D2C).",
+                challenge: "Partners expect same behavior as D2C checkout. Manual capture is operationally inefficient for high-volume B2B.",
+                solution: "Requires <strong>API automation</strong>: (1) Order created with terms 'due on fulfillment', (2) Authorize funds using <code>orderCreateMandatePayment</code> mutation, (3) When order completely fulfilled → funds auto-capture. Build this into order management workflow or middleware.",
+                resources: [
+                    { text: "Payment Terms Documentation", url: "https://help.shopify.com/en/manual/b2b/setup#payment-terms" },
+                    { text: "orderCreateMandatePayment API", url: "https://shopify.dev/docs/api/admin-graphql/latest/mutations/orderCreateMandatePayment" },
+                    { text: "B2B Payments Guide", url: "https://help.shopify.com/en/manual/b2b/setup#payments" }
+                ]
+            },
+            {
+                id: 12,
+                title: "Quoting Workflow for Complex B2B Orders",
+                summary: "No native quoting capability—requires app implementation for quote → approval → order flow",
+                tags: ["technical"],
+                severity: "medium",
+                problem: "Complex B2B orders require quote → approval → order flow. Shopify has no native quoting functionality.",
+                challenge: "Partners may build custom quoting systems when apps exist. Draft Orders are not the same as quotes (no approval workflow, not customer-facing).",
+                solution: "Use <strong>B2B quoting apps</strong>: Duos (quoting + CSV bulk orders), SparkLayer (quote management), or Wholesale Gorilla. Apps handle quote creation, customer review/approval, conversion to order. For simple needs, Draft Orders + manual email workflow may suffice.",
+                resources: [
+                    { text: "Draft Orders Guide", url: "https://help.shopify.com/en/manual/orders/create-orders" },
+                    { text: "Duos App (Quoting)", url: "https://apps.shopify.com/duos" },
+                    { text: "B2B Order Management", url: "https://help.shopify.com/en/manual/b2b/orders" }
+                ]
+            },
+            {
+                id: 13,
+                title: "Punchout Integration (SAP Ariba/Coupa)",
+                summary: "No native support for eProcurement punchout—requires partner apps",
+                tags: ["integration", "technical"],
+                severity: "medium",
+                problem: "Enterprise B2B buyers using eProcurement systems (SAP Ariba, Coupa, Oracle) need punchout integration. Shopify has no native support.",
+                challenge: "Partners may not scope punchout requirements during discovery. Custom punchout builds are expensive and complex.",
+                solution: "Use <strong>punchout integration apps</strong>: TradeCentric (220+ eProcurement systems), Punchout Cloud (SAP/Oracle/Coupa compatible), or JCC Punchout Connect (full cXML cycle). Apps handle session management, cart transfer, order submission back to buyer's procurement system.",
+                resources: [
+                    { text: "TradeCentric Integration", url: "https://apps.shopify.com/tradecentric-b2b-integration" },
+                    { text: "Punchout Overview", url: "https://www.tradecentric.com/what-is-punchout/" },
+                    { text: "B2B Integration Patterns", url: "https://shopify.dev/docs/apps/build/b2b" }
+                ]
+            },
+            {
+                id: 14,
+                title: "Custom Payment Terms (e.g., '14 Following Month')",
+                summary: "UK/Europe merchants need custom payment terms like '14th of following month'",
+                tags: ["payments", "technical"],
+                severity: "medium",
+                problem: "Native Shopify B2B payment terms support standard Net terms (Net 7, Net 30, Net 60). UK/Europe merchants often need '14 Following Month' (due on 14th of month after invoice date).",
+                challenge: "Partners may not discover custom payment term requirements until late in project. No native solution.",
+                solution: "Store payment term config in <strong>Company metafields</strong> (JSON): term name, due days, billing month, type, deposit. Build custom app that reads metafields at checkout and uses <code>paymentTermsSet</code> mutation to apply custom terms. Requires custom development.",
+                resources: [
+                    { text: "Payment Terms API", url: "https://shopify.dev/docs/api/admin-graphql/latest/mutations/paymentTermsCreate" },
+                    { text: "Company Metafields", url: "https://shopify.dev/docs/apps/build/custom-data/metafields" },
+                    { text: "Checkout Extensions", url: "https://shopify.dev/docs/api/checkout-extensions" }
+                ]
+            },
+            {
+                id: 15,
+                title: "Delivery Date Picker Per Company Location",
+                summary: "Each company location has specific delivery days (e.g., Company A = Tuesdays only)",
+                tags: ["technical"],
+                severity: "medium",
+                problem: "B2B merchants need delivery date selection at checkout with rules per Company Location (e.g., Location A delivers Tuesdays only, Location B delivers Thursdays/Fridays).",
+                challenge: "Checkout Blocks cannot access Company/Company Location data directly. No Flow triggers for cart/checkout creation to automate this.",
+                solution: "<strong>Workaround requires custom dev</strong>: (1) Pass company metafield data as checkout metafield via cart page, (2) Use <code>checkout.metafields</code> in Checkout Blocks, (3) Use <code>customer.b2b</code> for B2B detection. Delivery date picker apps (Order Delivery Date, Zestard) can be configured with custom logic via metafields.",
+                resources: [
+                    { text: "Checkout Extensions", url: "https://shopify.dev/docs/api/checkout-extensions" },
+                    { text: "Checkout Metafields", url: "https://shopify.dev/docs/apps/build/checkout/custom-fields" },
+                    { text: "Order Delivery Date App", url: "https://apps.shopify.com/order-delivery-date" }
+                ]
+            }
+        ];
+
+        // Initialize
+        let currentFilter = 'all';
+        let currentSearch = '';
+
+        function renderIssues() {
+            const grid = document.getElementById('issuesGrid');
+            const noResults = document.getElementById('noResults');
+            
+            let filteredIssues = issues.filter(issue => {
+                const matchesFilter = currentFilter === 'all' || issue.tags.includes(currentFilter);
+                const matchesSearch = currentSearch === '' || 
+                    issue.title.toLowerCase().includes(currentSearch) ||
+                    issue.summary.toLowerCase().includes(currentSearch) ||
+                    issue.problem.toLowerCase().includes(currentSearch) ||
+                    issue.solution.toLowerCase().includes(currentSearch) ||
+                    issue.tags.some(tag => tag.toLowerCase().includes(currentSearch));
+                
+                return matchesFilter && matchesSearch;
+            });
+
+            if (filteredIssues.length === 0) {
+                grid.style.display = 'none';
+                noResults.style.display = 'block';
+            } else {
+                grid.style.display = 'grid';
+                noResults.style.display = 'none';
+            }
+
+            grid.innerHTML = filteredIssues.map(issue => `
+                <div class="issue-card" data-id="${issue.id}">
+                    <div class="issue-header">
+                        <span class="issue-number">${issue.id}</span>
+                        <div class="issue-tags">
+                            ${issue.tags.map(tag => `<span class="tag ${tag}">${tag}</span>`).join('')}
+                        </div>
+                    </div>
+                    <h3 class="issue-title">${issue.title}</h3>
+                    <p class="issue-summary">${issue.summary}</p>
+                    <div class="severity-indicator ${issue.severity}">
+                        ${issue.severity === 'critical' ? '🔴' : issue.severity === 'high' ? '🟠' : '🔵'} 
+                        ${issue.severity.toUpperCase()} PRIORITY
+                    </div>
+                    
+                    <div class="issue-details">
+                        <div class="details-section">
+                            <div class="details-title">The Problem</div>
+                            <div class="details-content">${issue.problem}</div>
+                        </div>
+                        
+                        <div class="details-section">
+                            <div class="details-title">Why It's Challenging</div>
+                            <div class="details-content">${issue.challenge}</div>
+                        </div>
+                        
+                        <div class="details-section">
+                            <div class="details-title">Solution Approach</div>
+                            <div class="details-content">${issue.solution}</div>
+                        </div>
+                        
+                        <div class="details-section">
+                            <div class="details-title">Further Reading</div>
+                            <div class="resources">
+                                ${issue.resources.map(resource => `
+                                    <a href="${resource.url}" class="resource-link" target="_blank" rel="noopener">
+                                        <span class="resource-icon">📚</span>
+                                        <span>${resource.text}</span>
+                                    </a>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="expand-indicator">▼</div>
+                </div>
+            `).join('');
+
+            // Update stats
+            document.getElementById('visibleIssues').textContent = filteredIssues.length;
+            document.getElementById('criticalCount').textContent = 
+                filteredIssues.filter(i => i.severity === 'critical').length;
+
+            // Add click handlers
+            document.querySelectorAll('.issue-card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    if (e.target.tagName === 'A') return; // Don't toggle if clicking link
+                    card.classList.toggle('expanded');
+                });
+            });
+        }
+
+        // Filter buttons
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                renderIssues();
+            });
+        });
+
+        // Search
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            currentSearch = e.target.value.toLowerCase();
+            renderIssues();
+        });
+
+        // Initial render
+        renderIssues();
+    </script>
+</body>
+</html>
