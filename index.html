@@ -404,30 +404,59 @@
             margin-bottom: 0.75rem;
         }
 
-        .severity-indicator {
-            display: inline-flex;
+        .vote-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .vote-button {
+            display: flex;
             align-items: center;
             gap: 0.5rem;
-            padding: 0.4rem 0.85rem;
-            border-radius: 8px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            margin-top: 0.5rem;
+            padding: 0.6rem 1.25rem;
+            background: var(--bg-primary);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            font-family: 'Sora', sans-serif;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
         }
 
-        .severity-indicator.critical {
-            background: var(--accent-red-dim);
-            color: var(--accent-red);
+        .vote-button:hover {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+            transform: translateY(-2px);
         }
 
-        .severity-indicator.high {
-            background: var(--accent-orange-dim);
-            color: var(--accent-orange);
+        .vote-button.voted {
+            background: var(--accent-green-dim);
+            border-color: var(--accent-green);
+            color: var(--accent-green);
         }
 
-        .severity-indicator.medium {
-            background: var(--accent-blue-dim);
-            color: var(--accent-blue);
+        .vote-count {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .vote-count-number {
+            font-weight: 700;
+            color: var(--accent-green);
+            font-family: 'Space Mono', monospace;
         }
 
         .issue-details {
@@ -610,16 +639,16 @@
 
         <div class="stats">
             <div class="stat-card">
-                <div class="stat-value" id="totalIssues">15</div>
+                <div class="stat-value" id="totalIssues">18</div>
                 <div class="stat-label">Total Issues</div>
             </div>
             <div class="stat-card">
-                <div class="stat-value" id="visibleIssues">15</div>
+                <div class="stat-value" id="visibleIssues">18</div>
                 <div class="stat-label">Showing</div>
             </div>
             <div class="stat-card">
-                <div class="stat-value" id="criticalCount">3</div>
-                <div class="stat-label">Critical</div>
+                <div class="stat-value" id="totalVotes">0</div>
+                <div class="stat-label">Community Votes</div>
             </div>
         </div>
 
@@ -661,13 +690,26 @@
     </div>
 
     <script>
+        // Load votes from localStorage
+        function loadVotes() {
+            const stored = localStorage.getItem('b2b-launch-votes');
+            return stored ? JSON.parse(stored) : {};
+        }
+
+        // Save votes to localStorage
+        function saveVotes(votes) {
+            localStorage.setItem('b2b-launch-votes', JSON.stringify(votes));
+        }
+
+        // Initialize votes
+        let issueVotes = loadVotes();
+
         const issues = [
             {
                 id: 1,
                 title: "Multi-Store Architecture: Blended vs Dedicated",
                 summary: "Partners need guidance on whether to run B2B and D2C in one store or separate stores",
                 tags: ["solution-design", "architecture"],
-                severity: "critical",
                 problem: "Choosing between a single blended store (B2B + D2C) or dedicated stores impacts checkout branding, customer accounts, and B2B catalog management.",
                 challenge: "Checkout and customer accounts are NOT composable—1 store = 1 checkout design, 1 unified customer account. B2B customers will see all purchases across brands/channels if using a blended approach.",
                 solution: "Use <strong>blended store</strong> (single backend with native B2B features) when: operational simplicity is priority, shared inventory, unified brand experience. Use <strong>dedicated stores</strong> when: brand-specific checkout required, separate customer account systems needed, B2B represents >70% of revenue with fundamentally different operations.",
@@ -682,7 +724,6 @@
                 title: "Tax Display: B2B Tax-Exclusive vs B2C Tax-Inclusive",
                 summary: "Different customers need different tax display logic—B2B wants net pricing, B2C expects gross pricing",
                 tags: ["solution-design", "tax", "pricing"],
-                severity: "critical",
                 problem: "Markets have different legal requirements (Japan = tax-inclusive by law, US = tax-exclusive expected). B2B customers need net pricing, B2C expects gross pricing.",
                 challenge: "Misconfiguration leads to overcharging B2B customers → refunds → margin erosion by full VAT amount. Example: €1,250 charged to tax-exempt B2B customer who should pay €1,000 net = €250 margin loss after refund.",
                 solution: "<strong>NEVER enable 'Include sales tax in product price' globally.</strong> Use tax-exclusive base pricing + dynamic display logic. Enable 'Include or exclude tax based on customer's country' in Markets settings. Use Liquid customer object to detect B2B status and show appropriate pricing on PDP/collection pages.",
@@ -697,7 +738,6 @@
                 title: "Conditional Pricing & Tax Exemptions",
                 summary: "Apply VAT exemptions to specific products only for certified customers (e.g., agricultural inputs)",
                 tags: ["solution-design", "tax", "pricing"],
-                severity: "high",
                 problem: "Some B2B segments need conditional tax logic—certain products tax-exempt, others taxed normally within the same order.",
                 challenge: "Example: South African merchant needs 0% VAT on agricultural inputs for certified farmers, but 15% VAT on general products. Setting Company Location as fully tax-exempt removes tax from ALL products (wrong).",
                 solution: "Use <strong>dual catalogs + collection-level tax overrides</strong>. Keep Company Location Tax Exempt = FALSE (allows calculation to run). Create 'Agricultural Inputs' collection, apply 0% tax override in Settings → Taxes → South Africa. Assign 'Farmer Catalog' to certified companies. Tax system runs normally, but override surgically zeros out specific products.",
@@ -712,7 +752,6 @@
                 title: "Multi-Entity Payment Routing & Payout Currencies",
                 summary: "Global merchants need different payout currencies (JPY, DKK, USD, KRW) routed to different legal entities",
                 tags: ["solution-design", "payments", "international"],
-                severity: "high",
                 problem: "Global merchants operate multiple legal entities with local bank accounts. Need Japan orders paid out in JPY to Japanese bank, Denmark orders in DKK to Danish bank—all from one store.",
                 challenge: "Partners often assume multiple stores are required for multi-entity operations. Multiple PayPal accounts require specific configuration.",
                 solution: "<strong>Shopify Markets handles multi-currency payouts natively</strong> with Shopify Payments—no store splitting required. Create primary markets per entity (Japan Market, Denmark Market, US Market, Korea Market). Configure bank accounts per currency. For multiple PayPal accounts: Can connect 2+ accounts to one store IF Shopify Payments activated on both entities first.",
@@ -727,7 +766,6 @@
                 title: "Language Scalability Beyond 20-Language Limit",
                 summary: "Merchants need 50+ languages but Shopify only supports 20 per store",
                 tags: ["solution-design", "international", "architecture"],
-                severity: "critical",
                 problem: "Shopify has hard limit of 20 languages per store. Global merchants with 50+ subsidiary markets hit this constraint.",
                 challenge: "Translation apps (LangShop, Weglot) CANNOT bypass this limit—they still rely on native Translate & Adapt infrastructure. Partners may promise unlimited languages without understanding the limitation.",
                 solution: "<strong>Multi-store strategy with language groupings</strong> is required. Example: EMEA store (20 European languages), APAC store (20 Asian languages), Americas store (20 languages). Requires Expansion Stores + product catalog sync solution. Group languages by geographic region to optimize store count.",
@@ -742,7 +780,6 @@
                 title: "Product Catalog Sync Across Multiple Stores",
                 summary: "When separate stores are required, products need syncing (e.g., multi-brand B2B aggregator)",
                 tags: ["solution-design", "integration", "architecture"],
-                severity: "medium",
                 problem: "When separate stores are required (clean B2B/checkout separation, brand-specific accounts), products need syncing. Example: Multi-brand B2B aggregator showing combined catalog from 2+ brand stores.",
                 challenge: "Real-time inventory accuracy vs operational simplicity trade-off. Partners may build custom sync when apps exist. Sync failures cause overselling.",
                 solution: "Use <strong>product sync apps</strong> (e.g., Ablestar Bulk Product Editor with sync rules, Syncio for multi-store inventory) or API integration via middleware. Schedule sync frequency based on business needs (real-time for fast-moving inventory, hourly for standard products). Alternative: Single-store architecture with brand filtering if catalog overlap is high.",
@@ -757,7 +794,6 @@
                 title: "ERP/SAP Integration Architecture",
                 summary: "B2B merchants need SAP/ERP integration for order sync, customer data, and sometimes pricing",
                 tags: ["solution-design", "integration", "technical"],
-                severity: "high",
                 problem: "B2B merchants need SAP/ERP integration for order sync, customer data, and sometimes pricing. Deciding where pricing lives (Shopify vs ERP) impacts catalog management complexity.",
                 challenge: "Partners may over-engineer real-time sync when scheduled sync is sufficient. Direct API integrations without middleware create maintenance burden. Unclear ownership of pricing data causes drift.",
                 solution: "<strong>Single middleware layer orchestrating integrations</strong> (SAP, DAM, CRM). Shopify-mastered pricing recommended for < 10k catalogs (faster, easier to manage). Order import via Draft Orders API + Orders API. Use webhook triggers for critical events, scheduled sync for non-critical data (15-min intervals often sufficient).",
@@ -772,7 +808,6 @@
                 title: "Multi-Level Company Hierarchies",
                 summary: "Enterprise B2B customers (hotel chains, franchises) have parent company → multiple locations",
                 tags: ["solution-design", "architecture", "technical"],
-                severity: "medium",
                 problem: "Enterprise B2B customers (hotel chains, franchises, retail chains) have parent company → multiple buying locations with distinct delivery addresses, catalogs, and payment terms.",
                 challenge: "Partners unfamiliar with B2B may create separate 'Company' records for each location (wrong). Confusion about catalog assignment (company-level vs location-level).",
                 solution: "Use <strong>native B2B Company → Locations structure</strong>. Each location can have different catalogs, payment terms, and tax settings. No hard limit on locations per company. Assign catalogs at location level for maximum flexibility. Example: Hotel chain parent company → 50 hotel locations, each with own delivery address and catalog.",
@@ -787,7 +822,6 @@
                 title: "Domain Architecture: Subdomains vs Subfolder Routing",
                 summary: "Partners need to know what domain structures are possible for B2B vs D2C",
                 tags: ["solution-design", "architecture", "technical"],
-                severity: "medium",
                 problem: "SEO best practices favor subfolder routing (brita.de/professional) but Shopify Expansion Stores require separate domains or subdomains.",
                 challenge: "Partners may promise subfolder routing across multiple stores without understanding the limitation. Client expectations set incorrectly.",
                 solution: "<strong>Subdomains ARE supported</strong> for Expansion Stores (professional.brita.de). <strong>Subfolder routing NOT supported</strong> across multiple stores (brita.de/professional). For single blended store, subfolder routing works via URL redirects + theme logic. For separate B2B store, use subdomain approach.",
@@ -802,7 +836,6 @@
                 title: "Partner Shopify B2B Experience & Readiness",
                 summary: "Assess if partner team knows Shopify B2B nuances (catalogs, payment terms, blended architecture)",
                 tags: ["administrative", "technical"],
-                severity: "high",
                 problem: "Partners experienced with other platforms (BigCommerce, Salesforce Commerce Cloud) may not know Shopify B2B nuances—catalogs, company locations, payment terms, tax display logic, blended store architecture.",
                 challenge: "Partners may over-engineer solutions (custom middleware when native + apps sufficient). Complex B2B features (quoting, CSV bulk orders, offline order sync) may require app implementation or custom dev that partners underestimate.",
                 solution: "Assess partner Shopify B2B expertise early. Red flags: No prior B2B launches on Shopify, unfamiliarity with Catalogs/Companies, proposing custom tax calculation. Consider <strong>Professional Services augmentation</strong> for high-stakes B2B launches. Educate partners on native capabilities (catalogs, pricing, payment terms) before scoping custom work.",
@@ -816,8 +849,7 @@
                 id: 11,
                 title: "Credit Card Auto-Capture on Fulfillment",
                 summary: "B2B credit card payments don't auto-capture even with 'due on fulfillment' terms",
-                tags: ["administrative", "payments", "technical"],
-                severity: "medium",
+                tags: ["solution-design", "payments", "technical"],
                 problem: "B2B orders with payment terms 'due on fulfillment' do NOT automatically capture credit card funds when order is fulfilled (unlike D2C).",
                 challenge: "Partners expect same behavior as D2C checkout. Manual capture is operationally inefficient for high-volume B2B.",
                 solution: "Requires <strong>API automation</strong>: (1) Order created with terms 'due on fulfillment', (2) Authorize funds using <code>orderCreateMandatePayment</code> mutation, (3) When order completely fulfilled → funds auto-capture. Build this into order management workflow or middleware.",
@@ -831,8 +863,7 @@
                 id: 12,
                 title: "Quoting Workflow for Complex B2B Orders",
                 summary: "No native quoting capability—requires app implementation for quote → approval → order flow",
-                tags: ["administrative", "technical"],
-                severity: "medium",
+                tags: ["solution-design", "technical"],
                 problem: "Complex B2B orders require quote → approval → order flow. Shopify has no native quoting functionality.",
                 challenge: "Partners may build custom quoting systems when apps exist. Draft Orders are not the same as quotes (no approval workflow, not customer-facing).",
                 solution: "Use <strong>B2B quoting apps</strong>: Duos (quoting + CSV bulk orders), SparkLayer (quote management), or Wholesale Gorilla. Apps handle quote creation, customer review/approval, conversion to order. For simple needs, Draft Orders + manual email workflow may suffice.",
@@ -847,7 +878,6 @@
                 title: "Punchout Integration (SAP Ariba/Coupa)",
                 summary: "No native support for eProcurement punchout—requires partner apps",
                 tags: ["solution-design", "integration", "technical"],
-                severity: "medium",
                 problem: "Enterprise B2B buyers using eProcurement systems (SAP Ariba, Coupa, Oracle) need punchout integration. Shopify has no native support.",
                 challenge: "Partners may not scope punchout requirements during discovery. Custom punchout builds are expensive and complex.",
                 solution: "Use <strong>punchout integration apps</strong>: TradeCentric (220+ eProcurement systems), Punchout Cloud (SAP/Oracle/Coupa compatible), or JCC Punchout Connect (full cXML cycle). Apps handle session management, cart transfer, order submission back to buyer's procurement system.",
@@ -861,8 +891,7 @@
                 id: 14,
                 title: "Custom Payment Terms (e.g., '14 Following Month')",
                 summary: "UK/Europe merchants need custom payment terms like '14th of following month'",
-                tags: ["administrative", "payments", "technical"],
-                severity: "medium",
+                tags: ["solution-design", "payments", "technical"],
                 problem: "Native Shopify B2B payment terms support standard Net terms (Net 7, Net 30, Net 60). UK/Europe merchants often need '14 Following Month' (due on 14th of month after invoice date).",
                 challenge: "Partners may not discover custom payment term requirements until late in project. No native solution.",
                 solution: "Store payment term config in <strong>Company metafields</strong> (JSON): term name, due days, billing month, type, deposit. Build custom app that reads metafields at checkout and uses <code>paymentTermsSet</code> mutation to apply custom terms. Requires custom development.",
@@ -876,8 +905,7 @@
                 id: 15,
                 title: "Delivery Date Picker Per Company Location",
                 summary: "Each company location has specific delivery days (e.g., Company A = Tuesdays only)",
-                tags: ["administrative", "technical"],
-                severity: "medium",
+                tags: ["solution-design", "technical"],
                 problem: "B2B merchants need delivery date selection at checkout with rules per Company Location (e.g., Location A delivers Tuesdays only, Location B delivers Thursdays/Fridays).",
                 challenge: "Checkout Blocks cannot access Company/Company Location data directly. No Flow triggers for cart/checkout creation to automate this.",
                 solution: "<strong>Workaround requires custom dev</strong>: (1) Pass company metafield data as checkout metafield via cart page, (2) Use <code>checkout.metafields</code> in Checkout Blocks, (3) Use <code>customer.b2b</code> for B2B detection. Delivery date picker apps (Order Delivery Date, Zestard) can be configured with custom logic via metafields.",
@@ -886,6 +914,50 @@
                     { text: "Checkout Metafields", url: "https://shopify.dev/docs/apps/build/checkout/custom-fields" },
                     { text: "Order Delivery Date App", url: "https://apps.shopify.com/order-delivery-date" }
                 ]
+            },
+            {
+                id: 16,
+                title: "B2B Discounts Require Beta Flag Opt-In",
+                summary: "Merchants want to use B2B-specific discount codes but the feature requires manual enablement",
+                tags: ["administrative"],
+                problem: "B2B merchants want to create discount codes that only apply to B2B customers (Company Locations) but the B2B discounts feature is not enabled by default. Attempting to use B2B discount conditions results in errors or the option not appearing in admin.",
+                challenge: "Partners may not discover this limitation until launch when merchants try to create their first B2B-specific promotion. The feature is in beta and requires manual opt-in via Shopify Support. No self-service enablement option exists.",
+                solution: "<strong>Contact Shopify Support to enable the beta flag</strong>: <code>b2b_discounts_enabled</code>. Partners should verify this is enabled during pre-launch setup if B2B-specific discounts are part of the merchant's requirements. Once enabled, B2B discount conditions become available in Admin → Discounts when creating new discount codes. Note: This is a beta feature and functionality may evolve.",
+                resources: [
+                    { text: "B2B Discounts Documentation", url: "https://help.shopify.com/en/manual/b2b/discounts" },
+                    { text: "Discount Codes Setup", url: "https://help.shopify.com/en/manual/discounts" },
+                    { text: "Contact Shopify Support", url: "https://help.shopify.com/en/questions" }
+                ]
+            },
+            {
+                id: 17,
+                title: "Testing B2B Orders with NET Payment Terms",
+                summary: "Development stores hit order limits when testing NET payment terms—requires special approval",
+                tags: ["administrative", "technical"],
+                problem: "Partners building B2B stores need to test NET payment terms (Net 30, Net 60, Due on Fulfillment) but development stores have strict order limits. NET payment terms are processed as 'real' orders (not using test gateways), so partners quickly hit the 50-order development store limit. The error message: '⚠️ You've reached the limit for development store orders with this payment processor.'",
+                challenge: "The Bogus Gateway doesn't support NET payment terms testing—it only works for immediate payment methods (credit cards, PayPal). Since 99% of B2B transactions use NET terms, partners can't perform realistic front-end testing. Standard testing methods (Bogus Gateway, test mode) are unsuitable for the most critical B2B payment flow. Partners discover this blocker late in development, delaying launches.",
+                solution: "<strong>Request order limit increase via Shopify Support</strong>: Partners can request development store order limits be increased from 50 to 500 (or higher) for B2B testing scenarios. <strong>Required information for support ticket:</strong> (1) Development store URL, (2) Specific testing scenario (NET payment terms for B2B customers), (3) Why Bogus Gateway is unsuitable (doesn't support NET terms), (4) Customer login examples for testing, (5) Reference to Solutions Engineer guidance if applicable. <strong>Important:</strong> NET payment terms don't use test gateways immediately, so they count as 'real' orders against dev store limits. <strong>Alternative:</strong> Select a paid plan for the development store to remove testing restrictions, or use Draft Orders for backend workflow testing (though this doesn't replicate storefront checkout experience).",
+                resources: [
+                    { text: "Testing Orders in Dev Stores", url: "https://help.shopify.com/en/partners/dashboard/managing-stores/development-stores#test-orders" },
+                    { text: "B2B Payment Terms Setup", url: "https://help.shopify.com/en/manual/b2b/setup#payment-terms" },
+                    { text: "Contact Shopify Support", url: "https://help.shopify.com/en/questions" },
+                    { text: "Draft Orders Guide", url: "https://help.shopify.com/en/manual/orders/create-orders" }
+                ]
+            },
+            {
+                id: 18,
+                title: "Developer Workflows & Sandbox Environment Setup",
+                summary: "Partners need proper dev/staging environments for building and testing B2B customizations",
+                tags: ["administrative", "technical"],
+                problem: "B2B implementations often require custom checkout extensions, theme modifications, app development, or API integrations. Without proper sandbox/development stores, partners risk breaking production or can't properly test B2B-specific features before launch.",
+                challenge: "Partners may develop directly in production stores, leading to merchant-facing errors. Development stores have limitations (can't test real payment processing, limited to 50 products in dev). Partners unfamiliar with Shopify CLI, theme development workflows, or checkout extensibility may struggle with proper version control and deployment.",
+                solution: "<strong>Set up proper development workflow</strong>: (1) Use Development Stores for building (free via Partner Dashboard), (2) Set up Shopify CLI for theme development and app development, (3) Use Git version control for all custom code, (4) Create staging store (duplicate of production) for pre-launch testing with real data, (5) Use Checkout Extensions for B2B checkout customizations (not script editor), (6) Follow proper deployment process: Dev → Staging → Production. <strong>Watch the Webinar:</strong> Comprehensive guide to developer workflows and sandbox setup for Shopify Plus.",
+                resources: [
+                    { text: "Developer Workflows Webinar", url: "https://youtube.com/live/40q3A_tW2x4?feature=share" },
+                    { text: "Development Stores", url: "https://help.shopify.com/en/partners/dashboard/managing-stores/development-stores" },
+                    { text: "Shopify CLI", url: "https://shopify.dev/docs/api/shopify-cli" },
+                    { text: "Checkout Extensions", url: "https://shopify.dev/docs/api/checkout-extensions" }
+                ]
             }
         ];
 
@@ -893,11 +965,42 @@
         let currentFilter = 'all';
         let currentSearch = '';
 
+        function getVoteCount(issueId) {
+            return issueVotes[issueId] || 0;
+        }
+
+        function hasVoted(issueId) {
+            const voted = localStorage.getItem(`b2b-launch-voted-${issueId}`);
+            return voted === 'true';
+        }
+
+        function toggleVote(issueId) {
+            if (hasVoted(issueId)) {
+                // Remove vote
+                issueVotes[issueId] = Math.max(0, (issueVotes[issueId] || 0) - 1);
+                localStorage.removeItem(`b2b-launch-voted-${issueId}`);
+            } else {
+                // Add vote
+                issueVotes[issueId] = (issueVotes[issueId] || 0) + 1;
+                localStorage.setItem(`b2b-launch-voted-${issueId}`, 'true');
+            }
+            saveVotes(issueVotes);
+            renderIssues();
+        }
+
         function renderIssues() {
             const grid = document.getElementById('issuesGrid');
             const noResults = document.getElementById('noResults');
             
-            let filteredIssues = issues.filter(issue => {
+            // Sort issues by vote count (descending)
+            let sortedIssues = [...issues].sort((a, b) => {
+                const votesA = getVoteCount(a.id);
+                const votesB = getVoteCount(b.id);
+                return votesB - votesA;
+            });
+
+            // Apply filters
+            let filteredIssues = sortedIssues.filter(issue => {
                 const matchesFilter = currentFilter === 'all' || issue.tags.includes(currentFilter);
                 const matchesSearch = currentSearch === '' || 
                     issue.title.toLowerCase().includes(currentSearch) ||
@@ -917,10 +1020,15 @@
                 noResults.style.display = 'none';
             }
 
-            grid.innerHTML = filteredIssues.map(issue => `
+            grid.innerHTML = filteredIssues.map((issue, index) => {
+                const voteCount = getVoteCount(issue.id);
+                const voted = hasVoted(issue.id);
+                const rank = index + 1;
+                
+                return `
                 <div class="issue-card" data-id="${issue.id}">
                     <div class="issue-header">
-                        <span class="issue-number">${issue.id}</span>
+                        <span class="issue-number">${rank}</span>
                         <div class="issue-tags">
                             ${issue.tags.map(tag => {
                                 // Format tag names for display
@@ -934,9 +1042,15 @@
                     </div>
                     <h3 class="issue-title">${issue.title}</h3>
                     <p class="issue-summary">${issue.summary}</p>
-                    <div class="severity-indicator ${issue.severity}">
-                        ${issue.severity === 'critical' ? '🔴' : issue.severity === 'high' ? '🟠' : '🔵'} 
-                        ${issue.severity.toUpperCase()} PRIORITY
+                    
+                    <div class="vote-section">
+                        <button class="vote-button ${voted ? 'voted' : ''}" onclick="event.stopPropagation(); toggleVote(${issue.id})">
+                            ${voted ? '✓' : '👍'} ${voted ? 'Voted' : 'I\'ve Seen This'}
+                        </button>
+                        <div class="vote-count">
+                            <span class="vote-count-number">${voteCount}</span>
+                            <span>${voteCount === 1 ? 'vote' : 'votes'}</span>
+                        </div>
                     </div>
                     
                     <div class="issue-details">
@@ -970,17 +1084,19 @@
                     
                     <div class="expand-indicator">▼</div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
 
             // Update stats
             document.getElementById('visibleIssues').textContent = filteredIssues.length;
-            document.getElementById('criticalCount').textContent = 
-                filteredIssues.filter(i => i.severity === 'critical').length;
+            const totalVotes = Object.values(issueVotes).reduce((sum, count) => sum + count, 0);
+            document.getElementById('totalVotes').textContent = totalVotes;
 
-            // Add click handlers
+            // Add click handlers for card expansion
             document.querySelectorAll('.issue-card').forEach(card => {
                 card.addEventListener('click', (e) => {
-                    if (e.target.tagName === 'A') return; // Don't toggle if clicking link
+                    // Don't toggle if clicking link or button
+                    if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON' || e.target.closest('button')) return;
                     card.classList.toggle('expanded');
                 });
             });
