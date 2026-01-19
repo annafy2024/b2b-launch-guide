@@ -300,6 +300,21 @@
             letter-spacing: 0.5px;
         }
 
+        /* Main Category Tags */
+        .tag.solution-design { 
+            background: var(--accent-green-dim); 
+            color: var(--accent-green);
+            font-weight: 600;
+            border: 1px solid var(--accent-green);
+        }
+        .tag.administrative { 
+            background: var(--accent-purple-dim); 
+            color: var(--accent-purple);
+            font-weight: 600;
+            border: 1px solid var(--accent-purple);
+        }
+        
+        /* Sub-Category Tags */
         .tag.architecture { background: var(--accent-blue-dim); color: var(--accent-blue); }
         .tag.pricing { background: var(--accent-purple-dim); color: var(--accent-purple); }
         .tag.tax { background: var(--accent-orange-dim); color: var(--accent-orange); }
@@ -538,6 +553,8 @@
             </div>
             <div class="filters">
                 <button class="filter-btn active" data-filter="all">All Issues</button>
+                <button class="filter-btn" data-filter="solution-design">Solution Design</button>
+                <button class="filter-btn" data-filter="administrative">Administrative</button>
                 <button class="filter-btn" data-filter="architecture">Architecture</button>
                 <button class="filter-btn" data-filter="pricing">Pricing</button>
                 <button class="filter-btn" data-filter="tax">Tax</button>
@@ -574,7 +591,7 @@
                 id: 1,
                 title: "Multi-Store Architecture: Blended vs Dedicated",
                 summary: "Partners need guidance on whether to run B2B and D2C in one store or separate stores",
-                tags: ["architecture"],
+                tags: ["solution-design", "architecture"],
                 severity: "critical",
                 problem: "Choosing between a single blended store (B2B + D2C) or dedicated stores impacts checkout branding, customer accounts, and B2B catalog management.",
                 challenge: "Checkout and customer accounts are NOT composable—1 store = 1 checkout design, 1 unified customer account. B2B customers will see all purchases across brands/channels if using a blended approach.",
@@ -589,7 +606,7 @@
                 id: 2,
                 title: "Tax Display: B2B Tax-Exclusive vs B2C Tax-Inclusive",
                 summary: "Different customers need different tax display logic—B2B wants net pricing, B2C expects gross pricing",
-                tags: ["tax", "pricing"],
+                tags: ["solution-design", "tax", "pricing"],
                 severity: "critical",
                 problem: "Markets have different legal requirements (Japan = tax-inclusive by law, US = tax-exclusive expected). B2B customers need net pricing, B2C expects gross pricing.",
                 challenge: "Misconfiguration leads to overcharging B2B customers → refunds → margin erosion by full VAT amount. Example: €1,250 charged to tax-exempt B2B customer who should pay €1,000 net = €250 margin loss after refund.",
@@ -604,7 +621,7 @@
                 id: 3,
                 title: "Conditional Pricing & Tax Exemptions",
                 summary: "Apply VAT exemptions to specific products only for certified customers (e.g., agricultural inputs)",
-                tags: ["tax", "pricing"],
+                tags: ["solution-design", "tax", "pricing"],
                 severity: "high",
                 problem: "Some B2B segments need conditional tax logic—certain products tax-exempt, others taxed normally within the same order.",
                 challenge: "Example: South African merchant needs 0% VAT on agricultural inputs for certified farmers, but 15% VAT on general products. Setting Company Location as fully tax-exempt removes tax from ALL products (wrong).",
@@ -619,7 +636,7 @@
                 id: 4,
                 title: "Multi-Entity Payment Routing & Payout Currencies",
                 summary: "Global merchants need different payout currencies (JPY, DKK, USD, KRW) routed to different legal entities",
-                tags: ["payments", "international"],
+                tags: ["solution-design", "payments", "international"],
                 severity: "high",
                 problem: "Global merchants operate multiple legal entities with local bank accounts. Need Japan orders paid out in JPY to Japanese bank, Denmark orders in DKK to Danish bank—all from one store.",
                 challenge: "Partners often assume multiple stores are required for multi-entity operations. Multiple PayPal accounts require specific configuration.",
@@ -634,7 +651,7 @@
                 id: 5,
                 title: "Language Scalability Beyond 20-Language Limit",
                 summary: "Merchants need 50+ languages but Shopify only supports 20 per store",
-                tags: ["international", "architecture"],
+                tags: ["solution-design", "international", "architecture"],
                 severity: "critical",
                 problem: "Shopify has hard limit of 20 languages per store. Global merchants with 50+ subsidiary markets hit this constraint.",
                 challenge: "Translation apps (LangShop, Weglot) CANNOT bypass this limit—they still rely on native Translate & Adapt infrastructure. Partners may promise unlimited languages without understanding the limitation.",
@@ -649,7 +666,7 @@
                 id: 6,
                 title: "Product Catalog Sync Across Multiple Stores",
                 summary: "When separate stores are required, products need syncing (e.g., multi-brand B2B aggregator)",
-                tags: ["integration", "architecture"],
+                tags: ["solution-design", "integration", "architecture"],
                 severity: "medium",
                 problem: "When separate stores are required (clean B2B/checkout separation, brand-specific accounts), products need syncing. Example: Multi-brand B2B aggregator showing combined catalog from 2+ brand stores.",
                 challenge: "Real-time inventory accuracy vs operational simplicity trade-off. Partners may build custom sync when apps exist. Sync failures cause overselling.",
@@ -664,7 +681,7 @@
                 id: 7,
                 title: "ERP/SAP Integration Architecture",
                 summary: "B2B merchants need SAP/ERP integration for order sync, customer data, and sometimes pricing",
-                tags: ["integration", "technical"],
+                tags: ["solution-design", "integration", "technical"],
                 severity: "high",
                 problem: "B2B merchants need SAP/ERP integration for order sync, customer data, and sometimes pricing. Deciding where pricing lives (Shopify vs ERP) impacts catalog management complexity.",
                 challenge: "Partners may over-engineer real-time sync when scheduled sync is sufficient. Direct API integrations without middleware create maintenance burden. Unclear ownership of pricing data causes drift.",
@@ -679,7 +696,7 @@
                 id: 8,
                 title: "Multi-Level Company Hierarchies",
                 summary: "Enterprise B2B customers (hotel chains, franchises) have parent company → multiple locations",
-                tags: ["architecture", "technical"],
+                tags: ["solution-design", "architecture", "technical"],
                 severity: "medium",
                 problem: "Enterprise B2B customers (hotel chains, franchises, retail chains) have parent company → multiple buying locations with distinct delivery addresses, catalogs, and payment terms.",
                 challenge: "Partners unfamiliar with B2B may create separate 'Company' records for each location (wrong). Confusion about catalog assignment (company-level vs location-level).",
@@ -694,7 +711,7 @@
                 id: 9,
                 title: "Domain Architecture: Subdomains vs Subfolder Routing",
                 summary: "Partners need to know what domain structures are possible for B2B vs D2C",
-                tags: ["architecture", "technical"],
+                tags: ["solution-design", "architecture", "technical"],
                 severity: "medium",
                 problem: "SEO best practices favor subfolder routing (brita.de/professional) but Shopify Expansion Stores require separate domains or subdomains.",
                 challenge: "Partners may promise subfolder routing across multiple stores without understanding the limitation. Client expectations set incorrectly.",
@@ -709,7 +726,7 @@
                 id: 10,
                 title: "Partner Shopify B2B Experience & Readiness",
                 summary: "Assess if partner team knows Shopify B2B nuances (catalogs, payment terms, blended architecture)",
-                tags: ["technical"],
+                tags: ["administrative", "technical"],
                 severity: "high",
                 problem: "Partners experienced with other platforms (BigCommerce, Salesforce Commerce Cloud) may not know Shopify B2B nuances—catalogs, company locations, payment terms, tax display logic, blended store architecture.",
                 challenge: "Partners may over-engineer solutions (custom middleware when native + apps sufficient). Complex B2B features (quoting, CSV bulk orders, offline order sync) may require app implementation or custom dev that partners underestimate.",
@@ -724,7 +741,7 @@
                 id: 11,
                 title: "Credit Card Auto-Capture on Fulfillment",
                 summary: "B2B credit card payments don't auto-capture even with 'due on fulfillment' terms",
-                tags: ["payments", "technical"],
+                tags: ["administrative", "payments", "technical"],
                 severity: "medium",
                 problem: "B2B orders with payment terms 'due on fulfillment' do NOT automatically capture credit card funds when order is fulfilled (unlike D2C).",
                 challenge: "Partners expect same behavior as D2C checkout. Manual capture is operationally inefficient for high-volume B2B.",
@@ -739,7 +756,7 @@
                 id: 12,
                 title: "Quoting Workflow for Complex B2B Orders",
                 summary: "No native quoting capability—requires app implementation for quote → approval → order flow",
-                tags: ["technical"],
+                tags: ["administrative", "technical"],
                 severity: "medium",
                 problem: "Complex B2B orders require quote → approval → order flow. Shopify has no native quoting functionality.",
                 challenge: "Partners may build custom quoting systems when apps exist. Draft Orders are not the same as quotes (no approval workflow, not customer-facing).",
@@ -754,7 +771,7 @@
                 id: 13,
                 title: "Punchout Integration (SAP Ariba/Coupa)",
                 summary: "No native support for eProcurement punchout—requires partner apps",
-                tags: ["integration", "technical"],
+                tags: ["solution-design", "integration", "technical"],
                 severity: "medium",
                 problem: "Enterprise B2B buyers using eProcurement systems (SAP Ariba, Coupa, Oracle) need punchout integration. Shopify has no native support.",
                 challenge: "Partners may not scope punchout requirements during discovery. Custom punchout builds are expensive and complex.",
@@ -769,7 +786,7 @@
                 id: 14,
                 title: "Custom Payment Terms (e.g., '14 Following Month')",
                 summary: "UK/Europe merchants need custom payment terms like '14th of following month'",
-                tags: ["payments", "technical"],
+                tags: ["administrative", "payments", "technical"],
                 severity: "medium",
                 problem: "Native Shopify B2B payment terms support standard Net terms (Net 7, Net 30, Net 60). UK/Europe merchants often need '14 Following Month' (due on 14th of month after invoice date).",
                 challenge: "Partners may not discover custom payment term requirements until late in project. No native solution.",
@@ -784,7 +801,7 @@
                 id: 15,
                 title: "Delivery Date Picker Per Company Location",
                 summary: "Each company location has specific delivery days (e.g., Company A = Tuesdays only)",
-                tags: ["technical"],
+                tags: ["administrative", "technical"],
                 severity: "medium",
                 problem: "B2B merchants need delivery date selection at checkout with rules per Company Location (e.g., Location A delivers Tuesdays only, Location B delivers Thursdays/Fridays).",
                 challenge: "Checkout Blocks cannot access Company/Company Location data directly. No Flow triggers for cart/checkout creation to automate this.",
@@ -830,7 +847,14 @@
                     <div class="issue-header">
                         <span class="issue-number">${issue.id}</span>
                         <div class="issue-tags">
-                            ${issue.tags.map(tag => `<span class="tag ${tag}">${tag}</span>`).join('')}
+                            ${issue.tags.map(tag => {
+                                // Format tag names for display
+                                const displayName = tag
+                                    .split('-')
+                                    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                                    .join(' ');
+                                return `<span class="tag ${tag}">${displayName}</span>`;
+                            }).join('')}
                         </div>
                     </div>
                     <h3 class="issue-title">${issue.title}</h3>
